@@ -1,0 +1,56 @@
+[package]
+name = "swomp_os"
+version = "0.1.0"
+edition = "2024"
+authors = ["Васильченко Святослав"]
+
+[[bin]]
+name = "swomp_os"
+test = true
+bench = false
+
+[dependencies]
+bootloader = { version = "0.9", features = [
+  "map_physical_memory",
+] } # Включаем отображение всей физической памяти
+volatile = "0.2.6"
+spin = "0.5.2"
+x86_64 = { version = "0.15.5", default-features = false, features = [
+  "instructions",
+  "const_fn",
+  "abi_x86_interrupt",
+  "asm_const",
+] }
+uart_16550 = "0.6.0"
+pic8259 = "0.11.0"
+pc-keyboard = "0.7.0"
+linked_list_allocator = { version = "0.10", default-features = false }
+crossbeam-queue = { version = "0.3.11", default-features = false, features = ["alloc"] }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+
+[dependencies.lazy_static]
+version = "1.0"
+features = ["spin_no_std"]
+
+# Выход из системы с помощью интерфейса qemu
+# iobase - порт на шине ввода-вывода, а iosize - его размер
+# QEMU больше не показывает окно, видим только выводы в консоли
+[package.metadata.bootimage]
+test-args = [
+  "-device",
+  "isa-debug-exit,iobase=0xf4,iosize=0x04",
+  "-serial",
+  "stdio",
+  "-display",
+  "none",
+]
+test-success-exit-code = 33
+
+# Отключение test runner всего для одного теста. Он не нужен для таких операций
+[[test]]
+name = "should_panic"
+harness = false
+
+[[test]]
+name = "stack_overflow"
+harness = false
